@@ -3,52 +3,63 @@ from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.common.keys import Keys
 import allure
+from locators.order_page_locators import OrderPageLocators
+from pages.base_page import BasePage
 
-class OrderPage:
-    name_field = [By.XPATH, "//input[@placeholder='* Имя']"]
-    surname_field = [By.XPATH, "//input[@placeholder='* Фамилия']"]
-    address_field = [By.XPATH, "//input[@placeholder='* Адрес: куда привезти заказ']"]
-    metro_station_field = [By.XPATH, "//input[@placeholder='* Станция метро']"]
-    metro_station_option = [By.CSS_SELECTOR, '[class*="select-search__option"]']
-    phone_number_field = [By.XPATH, "//input[@placeholder='* Телефон: на него позвонит курьер']"]
-    next_button = [By.XPATH, "//button[text()='Далее']"]
-
-    date_field = [By.XPATH, "//input[@placeholder='* Когда привезти самокат']"]
-    rent_days = [By.CLASS_NAME, "Dropdown-placeholder"]
-    rent_option = [By.CSS_SELECTOR, "[class*='Dropdown-option']"]
-    black_colour = [By.ID, 'black']
-    grey_colour = [By.ID, 'grey']
-    comment_field = [By.XPATH, "//input[@placeholder='Комментарий для курьера']"]
-    order_button = [By.XPATH, "//div[contains(@class, 'Order_Buttons')]/button[text()='Заказать']"]
-
-    confirm_yes_button = [By.XPATH,"//button[text()='Да']"]
-    success_title = [By.XPATH, "//div[text()='Заказ оформлен']"]
-    view_status_button = [By.XPATH, "//button[text()='Посмотреть статус']"]
-
-    def __init__(self, driver):
-        self.driver = driver
+class OrderPage(BasePage):
 
     def set_name(self, name):
-        self.driver.find_element(*self.name_field).send_keys(name)
-    
+        self.fill(OrderPageLocators.name_field, name)
+
     def set_surname(self, surname):
-        self.driver.find_element(*self.surname_field).send_keys(surname)
+        self.fill(OrderPageLocators.surname_field, surname)
 
     def set_address(self, address):
-        self.driver.find_element(*self.address_field).send_keys(address)
-
-    def set_metro(self, station):
-        WebDriverWait(self.driver, 10).until(expected_conditions.element_to_be_clickable(self.metro_station_field))
-        self.driver.find_element(*self.metro_station_field).click()
-        self.driver.find_element(*self.metro_station_field).send_keys(station)
-        WebDriverWait(self.driver, 10).until(expected_conditions.visibility_of_element_located(self.metro_station_option))
-        self.driver.find_element(*self.metro_station_option).click()
+        self.fill(OrderPageLocators.address_field, address)
 
     def set_phone(self, phone):
-        self.driver.find_element(*self.phone_number_field).send_keys(phone)
+        self.fill(OrderPageLocators.phone_number_field, phone)
+
+    def set_metro(self, station):
+        self.click(OrderPageLocators.metro_station_field, timeout=15)
+        self.fill(OrderPageLocators.metro_station_field, station)
+        option = self.find(OrderPageLocators.metro_station_option, timeout=15)
+        option.click()
 
     def click_next_button(self):
-        self.driver.find_element(*self.next_button).click()
+        self.click(OrderPageLocators.next_button)
+
+    def set_date(self, date):
+        self.fill_and_press(OrderPageLocators.date_field, date, Keys.ESCAPE)
+
+    def set_rent_days(self, days):
+        option = [By.XPATH, f"//div[contains(@class, 'Dropdown-option') and text()='{days}']"]
+        self.click(OrderPageLocators.rent_days)
+        self.click(option)
+
+    def set_black_colour(self):
+        self.click(OrderPageLocators.black_colour)
+
+    def set_grey_colour(self):
+        self.click(OrderPageLocators.grey_colour)
+
+    def set_comment(self, comment):
+        self.fill(OrderPageLocators.comment_field, comment)
+
+    def click_order_button(self):
+        self.click(OrderPageLocators.order_button)
+
+    def confirm_order(self):
+        self.click(OrderPageLocators.confirm_yes_button)
+
+    def is_order_success_visible(self):
+        return self.is_visible(OrderPageLocators.success_title)
+
+    def is_status_button_visible(self):
+        return self.is_visible(OrderPageLocators.view_status_button)
+
+    def is_opened(self):
+        return self.is_visible(OrderPageLocators.name_field)
 
     @allure.step('Заполняем данные заказа')
     def make_an_order_info(self, name, surname, address, station, phone):
@@ -57,28 +68,6 @@ class OrderPage:
         self.set_address(address)
         self.set_metro(station)
         self.set_phone(phone)
-
-    def set_date(self, date):
-        self.driver.find_element(*self.date_field).click()
-        self.driver.find_element(*self.date_field).send_keys(date, Keys.ESCAPE)
-
-    def set_rent_days(self, days):
-        option = [By.XPATH, f"//div[contains(@class, 'Dropdown-option') and text()='{days}']"]
-        self.driver.find_element(*self.rent_days).click()
-        WebDriverWait(self.driver, 10).until(expected_conditions.visibility_of_element_located(option))
-        self.driver.find_element(*option).click()
-
-    def set_black_colour(self):
-        self.driver.find_element(*self.black_colour).click()
-
-    def set_grey_colour(self):
-        self.driver.find_element(*self.grey_colour).click()
-
-    def set_comment(self, comment):
-        self.driver.find_element(*self.comment_field).send_keys(comment)
-
-    def click_order_button(self):
-        self.driver.find_element(*self.order_button).click()
 
     @allure.step('Заполняем детали аренды')
     def fill_order_details(self, date, days, colour, comment=None):
@@ -90,15 +79,3 @@ class OrderPage:
             self.set_grey_colour()
         if comment is not None:
             self.set_comment(comment)
-
-    def confirm_order(self):
-        self.driver.find_element(*self.confirm_yes_button).click()
-
-    def is_order_success_visible(self):
-        return self.driver.find_element(*self.success_title).is_displayed()
-
-    def is_status_button_visible(self):
-        return self.driver.find_element(*self.view_status_button).is_displayed()
-
-    def is_opened(self):
-        return self.driver.find_element(*self.name_field).is_displayed()

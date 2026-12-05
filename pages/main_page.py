@@ -1,36 +1,32 @@
 from selenium.webdriver.common.by import By
+from locators.main_page_locators import MainPageLocators
+from pages.base_page import BasePage
 
-class MainPage():
-    order_button_top = [By.XPATH, "//div[contains(@class, 'Header_Nav')]//button[text()='Заказать']"]
-    order_button_bottom = [By.XPATH, "//div[contains(@class, 'Home_FinishButton')]//button[text()='Заказать']"]
-    cookie_button = [By.XPATH, "//button[text()='да все привыкли']"]
-
-    scooter_logo = [By.XPATH, "//a[contains(@class, 'Header_LogoScooter')]"]
-    yandex_logo = [By.XPATH, "//a[contains(@class, 'Header_LogoYandex')]"]
-
-    def __init__(self, driver):
-        self.driver = driver
+class MainPage(BasePage):
 
     def click_order_button(self, locator):
-        self.driver.find_element(*locator).click()
+        self.click(locator)
 
     def click_cookie_button(self):
-        self.driver.find_element(*self.cookie_button).click()
+        self.click(MainPageLocators.cookie_button)
 
     def click_question(self, index):
         number_question = [By.ID, f'accordion__heading-{index}']
-        self.driver.find_element(*number_question).click()
+        self.click(number_question)
 
     def get_answer_text(self, index):
         number_question = [By.ID, f'accordion__panel-{index}']
-        return self.driver.find_element(*number_question).text
+        return self.get_text(number_question)
 
     def is_answer_visible(self, index):
         number_question = [By.ID, f'accordion__panel-{index}']
-        return self.driver.find_element(*number_question).is_displayed()
+        return self.is_visible(number_question)
 
     def click_scooter_logo(self):
-        self.driver.find_element(*self.scooter_logo).click()
+        self.click(MainPageLocators.scooter_logo)
 
     def click_yandex_logo(self):
-        self.driver.find_element(*self.yandex_logo).click()
+        self.click(MainPageLocators.yandex_logo)
+
+    def is_main_page_opened(self):
+        return self.is_visible(MainPageLocators.home_header)

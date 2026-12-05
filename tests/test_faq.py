@@ -1,6 +1,7 @@
 import pytest
 from pages.main_page import MainPage
 import allure
+from constants import base_url, order_path
 
 class TestFaq():
 
@@ -17,7 +18,7 @@ class TestFaq():
         (7, "Да, обязательно. Всем самокатов! И Москве, и Московской области."),
     ])
     def test_faq_answer_opens(self, driver, index, expected_text):
-        driver.get('https://qa-scooter.praktikum-services.ru/')
+        driver.get(base_url)
 
         main_page = MainPage(driver)
         main_page.click_cookie_button()

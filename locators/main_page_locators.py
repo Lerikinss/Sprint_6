@@ -7,3 +7,11 @@ class MainPageLocators:
     scooter_logo = [By.XPATH, "//a[contains(@class, 'Header_LogoScooter')]"]
     yandex_logo = [By.XPATH, "//a[contains(@class, 'Header_LogoYandex')]"]
     home_header = [By.XPATH, "//div[contains(@class, 'Home_Header')]"]
+
+    @staticmethod
+    def question(index):
+        return [By.ID, f'accordion__heading-{index}']
+
+    @staticmethod
+    def answer(index):
+        return [By.ID, f'accordion__panel-{index}']

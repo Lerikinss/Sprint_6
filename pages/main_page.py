@@ -11,16 +11,13 @@ class MainPage(BasePage):
         self.click(MainPageLocators.cookie_button)
 
     def click_question(self, index):
-        number_question = [By.ID, f'accordion__heading-{index}']
-        self.click(number_question)
+        self.click(MainPageLocators.question(index))
 
     def get_answer_text(self, index):
-        number_question = [By.ID, f'accordion__panel-{index}']
-        return self.get_text(number_question)
+        return self.get_text(MainPageLocators.answer(index))
 
     def is_answer_visible(self, index):
-        number_question = [By.ID, f'accordion__panel-{index}']
-        return self.is_visible(number_question)
+        return self.is_visible(MainPageLocators.answer(index))
 
     def click_scooter_logo(self):
         self.click(MainPageLocators.scooter_logo)

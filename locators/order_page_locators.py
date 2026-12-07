@@ -20,3 +20,7 @@ class OrderPageLocators:
     confirm_yes_button = [By.XPATH,"//button[text()='Да']"]
     success_title = [By.XPATH, "//div[text()='Заказ оформлен']"]
     view_status_button = [By.XPATH, "//button[text()='Посмотреть статус']"]
+
+    @staticmethod
+    def rent_option(days):
+        return [By.XPATH, f"//div[contains(@class, 'Dropdown-option') and text()='{days}']"]

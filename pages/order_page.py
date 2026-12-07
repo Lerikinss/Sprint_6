@@ -1,6 +1,3 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.common.keys import Keys
 import allure
 from locators.order_page_locators import OrderPageLocators
@@ -33,9 +30,8 @@ class OrderPage(BasePage):
         self.fill_and_press(OrderPageLocators.date_field, date, Keys.ESCAPE)
 
     def set_rent_days(self, days):
-        option = [By.XPATH, f"//div[contains(@class, 'Dropdown-option') and text()='{days}']"]
         self.click(OrderPageLocators.rent_days)
-        self.click(option)
+        self.click(OrderPageLocators.rent_option(days))
 
     def set_black_colour(self):
         self.click(OrderPageLocators.black_colour)

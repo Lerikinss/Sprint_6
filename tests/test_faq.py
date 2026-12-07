@@ -18,9 +18,8 @@ class TestFaq():
         (7, "Да, обязательно. Всем самокатов! И Москве, и Московской области."),
     ])
     def test_faq_answer_opens(self, driver, index, expected_text):
-        driver.get(base_url)
-
         main_page = MainPage(driver)
+        main_page.open(base_url)
         main_page.click_cookie_button()
 
         main_page.click_question(index)
